@@ -233,7 +233,7 @@ module ibex_demo_system #(
 
   assign rst_core_n = rst_sys_ni & ~ndmreset_req;
 
-  ibex_top #(
+  ibex_top_tracing #(
     .RegFile         ( RegFile                                 ),
     .MHPMCounterNum  ( 10                                      ),
     .RV32M           ( ibex_pkg::RV32MFast                     ),
