@@ -5,3 +5,8 @@ target/
 *.fst
 *.log
 *.csv
+vivado_project/
+.Xil/
+*.log
+*.jou
+*.str
