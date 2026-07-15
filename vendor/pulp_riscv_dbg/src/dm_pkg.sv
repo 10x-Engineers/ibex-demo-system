@@ -78,6 +78,7 @@ package dm;
     ProgBuf14    = 8'h2E,
     ProgBuf15    = 8'h2F,
     AuthData     = 8'h30,
+    DMCS2        = 8'h32,
     HaltSum2     = 8'h34,
     HaltSum3     = 8'h35,
     SBAddress3   = 8'h37,

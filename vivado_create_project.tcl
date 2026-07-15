@@ -84,6 +84,17 @@ if {[llength $missing_files] > 0} {
 add_files -norecurse $all_sv_files
 set_property file_type SystemVerilog [get_files *.sv]
 
+# ── Set include directories ─────────────────────────────────────────────────
+set_property include_dirs [list \
+  "$IBEX_ROOT/vendor/lowrisc_ibex/rtl" \
+  "$IBEX_ROOT/vendor/lowrisc_ibex/shared/rtl" \
+  "$IBEX_ROOT/vendor/lowrisc_ip/ip/prim/rtl" \
+  "$IBEX_ROOT/vendor/pulp_riscv_dbg/src" \
+] [current_fileset]
+
+# ── Set Verilog defines (disable DV coverage macros for synthesis) ───────────
+set_property verilog_define {SYNTHESIS PRIM_DEFAULT_IMPL=prim_pkg::ImplXilinx} [current_fileset]
+
 # ── Add constraints ─────────────────────────────────────────────────────────
 add_files -fileset constrs_1 "$IBEX_ROOT/data/pins_artya7.xdc"
 

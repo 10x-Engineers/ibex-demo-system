@@ -13,13 +13,28 @@
 
 void test_uart_irq_handler(void) __attribute__((interrupt));
 
+#include "dev_access.h"
+#include "uart.h"
+
 void test_uart_irq_handler(void) {
   int uart_in_char;
 
-  while ((uart_in_char = uart_in(DEFAULT_UART)) != -1) {
-    uart_out(DEFAULT_UART, uart_in_char);
-    uart_out(DEFAULT_UART, '\r');
-    uart_out(DEFAULT_UART, '\n');
+  while (1) {
+    uart_in_char = -1;
+    if (!(DEV_READ(DEFAULT_UART + UART_STATUS_REG) & UART_STATUS_RX_EMPTY)) {
+      uart_in_char = DEV_READ(DEFAULT_UART + UART_RX_REG);
+    }
+    
+    if (uart_in_char == -1) break;
+
+    while (DEV_READ(DEFAULT_UART + UART_STATUS_REG) & UART_STATUS_TX_FULL);
+    DEV_WRITE(DEFAULT_UART + UART_TX_REG, uart_in_char);
+
+    while (DEV_READ(DEFAULT_UART + UART_STATUS_REG) & UART_STATUS_TX_FULL);
+    DEV_WRITE(DEFAULT_UART + UART_TX_REG, '\r');
+
+    while (DEV_READ(DEFAULT_UART + UART_STATUS_REG) & UART_STATUS_TX_FULL);
+    DEV_WRITE(DEFAULT_UART + UART_TX_REG, '\n');
   }
 }
 

@@ -25,7 +25,20 @@ inline static void increment_timecmp(uint64_t time_base) {
 void simple_timer_handler(void) __attribute__((interrupt));
 
 void simple_timer_handler(void) {
-  increment_timecmp(time_increment);
+  uint32_t current_timeh;
+  uint32_t current_time;
+  do {
+    current_timeh = DEV_READ(TIMER_BASE + TIMER_MTIMEH_REG);
+    current_time  = DEV_READ(TIMER_BASE + TIMER_MTIME_REG);
+  } while (current_timeh != DEV_READ(TIMER_BASE + TIMER_MTIMEH_REG));
+  uint64_t final_time = ((uint64_t)current_timeh << 32) | current_time;
+
+  final_time += time_increment;
+
+  DEV_WRITE(TIMER_BASE + TIMER_MTIMECMP_REG, -1);
+  DEV_WRITE(TIMER_BASE + TIMER_MTIMECMPH_REG, final_time >> 32);
+  DEV_WRITE(TIMER_BASE + TIMER_MTIMECMP_REG, final_time);
+
   time_elapsed++;
 }
 
@@ -54,4 +67,4 @@ void timer_enable(uint64_t time_base) {
   set_global_interrupt_enable(1);
 }
 
-void timer_disable(void) { asm volatile("csrc  mie, %0\n" : : "r"(0x80)); }
+void timer_disable(void) { asm volatile("csrc  0x304, %0\n" : : "r"(0x80)); }

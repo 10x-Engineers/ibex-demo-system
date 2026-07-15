@@ -167,6 +167,13 @@ module dm_csrs #(
   dm::sbcs_t          sbcs_d, sbcs_q;
   logic [63:0]        sbaddr_d, sbaddr_q;
   logic [63:0]        sbdata_d, sbdata_q;
+  // dmcs2 (0x32): halt-group / external-trigger configuration register.
+  // Added for this project's case study -- upstream does not implement
+  // halt groups/external triggers on this IP version. Plain read/write
+  // storage only (grouptype/group/hgselect/hgwrite/dmexttrigger fields per
+  // spec 3.6); no cross-hart group-halt propagation or physical external
+  // trigger pin is wired to it (see paper's Experimental Results for scope).
+  logic [31:0]        dmcs2_d, dmcs2_q;
 
   logic [NrHarts-1:0] havereset_d, havereset_q;
   // program buffer
@@ -271,6 +278,7 @@ module dm_csrs #(
     sbcs_d              = sbcs_q;
     sbaddr_d            = 64'(sbaddress_i);
     sbdata_d            = sbdata_q;
+    dmcs2_d             = dmcs2_q;
 
     resp_queue_inp.data     = 32'h0;
     resp_queue_inp.resp     = dm::DTM_SUCCESS;
@@ -322,6 +330,7 @@ module dm_csrs #(
             end
           end
         end
+        dm::DMCS2: resp_queue_inp.data = dmcs2_q;
         dm::HaltSum0: resp_queue_inp.data = haltsum0;
         dm::HaltSum1: resp_queue_inp.data = haltsum1;
         dm::HaltSum2: resp_queue_inp.data = haltsum2;
@@ -498,6 +507,7 @@ module dm_csrs #(
             sbdata_d[63:32] = dmi_req_i.data;
           end
         end
+        dm::DMCS2: dmcs2_d = dmi_req_i.data;
         default:;
       endcase
     end
@@ -612,6 +622,7 @@ module dm_csrs #(
       sbcs_q         <= '{default: '0,  sbaccess: 3'd2};
       sbaddr_q       <= '0;
       sbdata_q       <= '0;
+      dmcs2_q        <= '0;
       havereset_q    <= '1;
     end else begin
       havereset_q    <= SelectableHarts & havereset_d;
@@ -640,6 +651,7 @@ module dm_csrs #(
         sbcs_q                       <= '{default: '0,  sbaccess: 3'd2};
         sbaddr_q                     <= '0;
         sbdata_q                     <= '0;
+        dmcs2_q                      <= '0;
       end else begin
         dmcontrol_q                  <= dmcontrol_d;
         cmderr_q                     <= cmderr_d;
@@ -651,6 +663,7 @@ module dm_csrs #(
         sbcs_q                       <= sbcs_d;
         sbaddr_q                     <= sbaddr_d;
         sbdata_q                     <= sbdata_d;
+        dmcs2_q                      <= dmcs2_d;
       end
     end
   end

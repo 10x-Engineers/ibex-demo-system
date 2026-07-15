@@ -18,7 +18,13 @@ module top_artya7 #(
   output        UART_TX,
   input         SPI_RX,
   output        SPI_TX,
-  output        SPI_SCK
+  output        SPI_SCK,
+  // JTAG debug interface (routed from FTDI channel 0 via Pmod JD)
+  input         JTAG_TCK,
+  input         JTAG_TMS,
+  input         JTAG_TDI,
+  output        JTAG_TDO,
+  input         JTAG_TRST_N
 );
 
   logic clk_sys, rst_sys_n;
@@ -45,11 +51,12 @@ module top_artya7 #(
     .spi_tx_o (SPI_TX),
     .spi_sck_o(SPI_SCK),
 
-    .trst_ni(1'b1),
-    .tms_i  (1'b0),
-    .tck_i  (1'b0),
-    .td_i   (1'b0),
-    .td_o   ()
+    // JTAG — connected to real board pins (NOT tied to constants)
+    .trst_ni(JTAG_TRST_N),
+    .tms_i  (JTAG_TMS),
+    .tck_i  (JTAG_TCK),
+    .td_i   (JTAG_TDI),
+    .td_o   (JTAG_TDO)
   );
 
   // Generating the system clock and reset for the FPGA.

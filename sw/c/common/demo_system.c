@@ -51,29 +51,29 @@ void sim_halt() { DEV_WRITE(SIM_CTRL_BASE + SIM_CTRL_CTRL, 1); }
 
 unsigned int get_mepc() {
   uint32_t result;
-  __asm__ volatile("csrr %0, mepc;" : "=r"(result));
+  __asm__ volatile("csrr %0, 0x341;" : "=r"(result));
   return result;
 }
 
 unsigned int get_mcause() {
   uint32_t result;
-  __asm__ volatile("csrr %0, mcause;" : "=r"(result));
+  __asm__ volatile("csrr %0, 0x342;" : "=r"(result));
   return result;
 }
 
 unsigned int get_mtval() {
   uint32_t result;
-  __asm__ volatile("csrr %0, mtval;" : "=r"(result));
+  __asm__ volatile("csrr %0, 0x343;" : "=r"(result));
   return result;
 }
 
 uint32_t get_mcycle(void) {
   uint32_t result;
-  __asm__ volatile("csrr %0, mcycle;" : "=r"(result));
+  __asm__ volatile("csrr %0, 0xB00;" : "=r"(result));
   return result;
 }
 
-void reset_mcycle(void) { __asm__ volatile("csrw mcycle, x0"); }
+void reset_mcycle(void) { __asm__ volatile("csrw 0xB00, x0"); }
 
 extern uint32_t _vectors_start;
 volatile uint32_t* exc_vectors = &_vectors_start;
@@ -103,15 +103,15 @@ int install_exception_handler(uint32_t vector_num, void (*handler_fn)(void)) {
   return 0;
 }
 
-void enable_interrupts(uint32_t enable_mask) { asm volatile("csrs mie, %0\n" : : "r"(enable_mask)); }
+void enable_interrupts(uint32_t enable_mask) { asm volatile("csrs 0x304, %0\n" : : "r"(enable_mask)); }
 
-void disable_interrupts(uint32_t disable_mask) { asm volatile("csrc mie, %0\n" : : "r"(disable_mask)); }
+void disable_interrupts(uint32_t disable_mask) { asm volatile("csrc 0x304, %0\n" : : "r"(disable_mask)); }
 
 void set_global_interrupt_enable(uint32_t enable) {
   if (enable) {
-    asm volatile("csrs mstatus, %0\n" : : "r"(1 << 3));
+    asm volatile("csrs 0x300, %0\n" : : "r"(1 << 3));
   } else {
-    asm volatile("csrc mstatus, %0\n" : : "r"(1 << 3));
+    asm volatile("csrc 0x300, %0\n" : : "r"(1 << 3));
   }
 }
 

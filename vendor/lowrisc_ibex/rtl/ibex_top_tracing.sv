@@ -279,6 +279,7 @@ module ibex_top_tracing import ibex_pkg::*; #(
     .core_sleep_o
   );
 
+  `ifdef SIMULATION
   ibex_tracer
   u_ibex_tracer (
     .clk_i,
@@ -310,5 +311,6 @@ module ibex_top_tracing import ibex_pkg::*; #(
     .rvfi_mem_rdata,
     .rvfi_mem_wdata
   );
+  `endif
 
 endmodule
